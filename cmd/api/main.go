@@ -72,6 +72,7 @@ func buildMux(store app.APIStore) http.Handler {
 	mux.HandleFunc("POST /api/paid-client-reports", createPaidClientReportHandler(store, reportTTL()))
 	mux.HandleFunc("POST /api/email-unlocks", createEmailUnlockHandler(store, emailSender))
 	mux.HandleFunc("POST /api/report-deliveries", createReportDeliveryHandler(store, emailSender))
+	mux.HandleFunc("POST /api/stripe-checkout", createStripeCheckoutHandler(store))
 	mux.HandleFunc("POST /api/analytics/cta-copy/{id}", ctaCopyAnalyticsHandler())
 	mux.HandleFunc("GET /email/confirm/{id}/{token}", confirmEmailUnlockHandler(store, emailSender))
 	mux.HandleFunc("POST /api/full-scan-client-reports", createFullScanClientReportHandler(store, emailSender, reportTTL()))

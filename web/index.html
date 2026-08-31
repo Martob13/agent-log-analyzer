@@ -440,6 +440,14 @@
               <button class="plugin-cta" type="submit">Email me the report + plugin</button>
               <p class="command-note">We send the branded report pack and generated plugin zip to this address. The email also includes install instructions. Raw transcripts are not attached or uploaded.</p>
             </form>
+            <div class="plugin-pack-unlock" id="plugin-pack-unlock" hidden>
+              <p class="plugin-pack-unlock-heading">Unlock the full plugin &amp; remediation pack</p>
+              <p class="command-note">$50 one-time unlock. Includes the generated Claude Code plugin, setup instructions, and vetted tool recommendations from your report.</p>
+              <button class="plugin-cta plugin-pack-cta" id="unlock-plugin-pack" type="button">
+                Unlock plugin pack &mdash; $50
+              </button>
+              <p class="plugin-pack-status" id="plugin-pack-status" hidden></p>
+            </div>
           </div>
         </div>
       </section>
@@ -448,6 +456,7 @@
     <script src="/vendor/tippy/tippy-bundle.umd.min.js" defer></script>
     <script src="/tooltips.js" defer></script>
     <script src="/report-actions.js" defer></script>
+    <script src="/stripe-checkout.js" defer></script>
     <script src="/app.js" defer></script>
   </body>
 </html>

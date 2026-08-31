@@ -587,6 +587,19 @@ func (s *Store) QueueDepth() (int, error) {
 	return total, nil
 }
 
+func (s *Store) MarkJobPaid(id string) (app.Job, error) {
+	job, err := s.GetJob(id)
+	if err != nil {
+		return app.Job{}, err
+	}
+	job.PluginPackUnlocked = true
+	job.UpdatedAt = time.Now().UTC()
+	if err := s.putJob(job); err != nil {
+		return app.Job{}, err
+	}
+	return job, nil
+}
+
 func (s *Store) GetReport(id string) (analyzer.Report, error) {
 	output, err := s.s3.GetObject(context.Background(), &s3.GetObjectInput{
 		Bucket: aws.String(s.reportBucket),

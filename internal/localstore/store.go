@@ -356,6 +356,26 @@ func (s *Store) FailJob(job app.Job, jobErr error) error {
 	return os.Rename(processingPath, s.jobPath("failed", job.ID))
 }
 
+func (s *Store) MarkJobPaid(id string) (app.Job, error) {
+	if !validID(id) {
+		return app.Job{}, errors.New("invalid job id")
+	}
+	for _, status := range []string{"uploading", "pending", "processing", "completed", "failed"} {
+		path := s.jobPath(status, id)
+		job, err := readJob(path)
+		if err != nil {
+			continue
+		}
+		job.PluginPackUnlocked = true
+		job.UpdatedAt = time.Now().UTC()
+		if err := writeJSON(path, job); err != nil {
+			return app.Job{}, err
+		}
+		return job, nil
+	}
+	return app.Job{}, os.ErrNotExist
+}
+
 func (s *Store) GetJob(id string) (app.Job, error) {
 	if !validID(id) {
 		return app.Job{}, errors.New("invalid job id")
