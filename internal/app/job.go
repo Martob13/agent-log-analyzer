@@ -29,6 +29,7 @@ type Job struct {
 	ReportTokenHash      string    `json:"report_token_hash,omitempty"`
 	UploadTokenExpiresAt time.Time `json:"upload_token_expires_at,omitempty"`
 	WaiverAcceptedAt     time.Time `json:"waiver_accepted_at,omitempty"`
+	PluginPackUnlocked   bool      `json:"plugin_pack_unlocked"`
 	ReportPath           string    `json:"report_path,omitempty"`
 	Error                string    `json:"error,omitempty"`
 	QueueReceipt         string    `json:"-"`

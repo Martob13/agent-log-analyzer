@@ -9,8 +9,12 @@ const waiverAccepted = document.querySelector("#waiver-accepted");
 const paidStatus = document.querySelector("#paid-status");
 const paidCommand = document.querySelector("#paid-command");
 const copyPaidCommandButton = document.querySelector("#copy-paid-command");
+const unlockPluginPackButton = document.querySelector("#unlock-plugin-pack");
+const pluginPackStatus = document.querySelector("#plugin-pack-status");
+const pluginPackUnlockSection = document.querySelector("#plugin-pack-unlock");
 
 const route = parseReportRoute();
+let activeJob = null;
 
 if (route) {
   onboardingEl.hidden = true;
@@ -51,6 +55,36 @@ unlockPaidButton?.addEventListener("click", async () => {
   } catch (error) {
     paidStatus.textContent = `could not unlock paid scan: ${error.message}`;
     unlockPaidButton.disabled = false;
+  }
+});
+
+unlockPluginPackButton?.addEventListener("click", async () => {
+  if (!route) return;
+  unlockPluginPackButton.disabled = true;
+  pluginPackStatus.hidden = false;
+  pluginPackStatus.textContent = "redirecting to Stripe checkout...";
+  try {
+    const session = await window.AgentAnalyzerStripe.createCheckoutSession(route.jobID, route.token);
+    if (session.url) {
+      window.location.href = session.url;
+      return;
+    }
+    pluginPackStatus.textContent = "checkout session created, waiting for confirmation...";
+    window.AgentAnalyzerStripe.pollPluginUnlock(
+      route.jobID,
+      (job) => {
+        pluginPackStatus.textContent = "plugin pack unlocked! refreshing...";
+        unlockPluginPackButton.disabled = true;
+        renderPluginUnlockState(job);
+      },
+      (error) => {
+        pluginPackStatus.textContent = `unlock polling failed: ${error.message}`;
+        unlockPluginPackButton.disabled = false;
+      },
+    );
+  } catch (error) {
+    pluginPackStatus.textContent = `could not start checkout: ${error.message}`;
+    unlockPluginPackButton.disabled = false;
   }
 });
 
@@ -138,6 +172,7 @@ async function pollReport(jobID, token) {
         await sleep(1000);
         continue;
       }
+      activeJob = job;
     }
     const reportResponse = await fetch(`/api/public-reports/${jobID}/${token}`);
     if (reportResponse.status === 404) {
@@ -1777,9 +1812,28 @@ function findingEvidence(evidence) {
   return parts.join(" | ") || "Deterministic evidence recorded.";
 }
 
-function renderPluginDownloadPreview() {
+function renderPluginDownloadPreview(report) {
   if (!route) return;
   updateReportDownloadLinks(route);
+  if (pluginPackUnlockSection) {
+    pluginPackUnlockSection.hidden = false;
+  }
+  if (activeJob && activeJob.plugin_pack_unlocked) {
+    renderPluginUnlockState(activeJob);
+  }
+}
+
+function renderPluginUnlockState(job) {
+  if (!job || !job.plugin_pack_unlocked) return;
+  if (pluginPackUnlockSection) pluginPackUnlockSection.hidden = true;
+  if (pluginPackStatus) {
+    pluginPackStatus.hidden = false;
+    pluginPackStatus.textContent = "plugin pack is unlocked";
+  }
+  if (unlockPluginPackButton) {
+    unlockPluginPackButton.disabled = true;
+    unlockPluginPackButton.textContent = "Plugin pack unlocked";
+  }
 }
 
 function updateReportDownloadLinks(activeRoute) {

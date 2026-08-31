@@ -87,6 +87,10 @@ func (f fakeStore) QueueDepth() (int, error) {
 	return f.queueDepth, nil
 }
 
+func (f fakeStore) MarkJobPaid(id string) (app.Job, error) {
+	return app.Job{}, errors.New("not implemented")
+}
+
 func (f fakeStore) GetReport(id string) (analyzer.Report, error) {
 	if id != f.job.ID {
 		return analyzer.Report{}, errors.New("not found")

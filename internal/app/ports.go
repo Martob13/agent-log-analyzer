@@ -19,6 +19,7 @@ type JobQueue interface {
 	FailJob(job Job, jobErr error) error
 	GetJob(id string) (Job, error)
 	QueueDepth() (int, error)
+	MarkJobPaid(id string) (Job, error)
 }
 
 type ReportStore interface {
